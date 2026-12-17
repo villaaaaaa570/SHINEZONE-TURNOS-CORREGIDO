@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b10">
+<title>ShineZone Detail — Turnos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050b10;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif}
+:root{--yellow:#ffd928;--green:#16c76b;--red:#ff3150;--card:#0b141c;--line:#25333f}
+.app{max-width:1100px;margin:auto;padding:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px}
+.brand{font-weight:900;font-size:30px;color:var(--yellow);letter-spacing:2px}.sub{font-size:12px;color:#9da8b1;letter-spacing:3px;margin-top:3px}
+button{border:0;cursor:pointer;font-weight:800}.primary{background:var(--yellow);color:#111;padding:13px 18px;border-radius:13px}
+.days{display:flex;overflow:auto;background:#0b141c;border:1px solid var(--line);border-radius:18px;margin-bottom:20px}
+.daytab{min-width:100px;padding:15px 12px;background:transparent;color:#aeb8c0}.daytab.active{color:var(--yellow);box-shadow:inset 0 -3px var(--yellow)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:linear-gradient(145deg,#0b141c,#071018);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:160px}
+h2{margin:0 0 12px;color:var(--yellow);font-size:20px}.closed{color:#9da8b1;font-size:13px;background:#17222b;border-radius:9px;padding:7px 10px;display:inline-block}
+.slot{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;border:1px solid #25333f;border-radius:13px;padding:10px;margin:9px 0;background:#09121a}
+.time{font-size:17px;font-weight:900;background:#111d27;padding:9px;border-radius:10px;text-align:center}.status{font-size:11px;font-weight:900;padding:6px 9px;border-radius:20px;display:inline-block}.free{color:#fff;background:var(--green)}.busy{color:#fff;background:var(--red)}
+.name{font-weight:800;margin-top:5px}.service{font-size:12px;color:#9da8b1;margin-top:3px}.actions button{background:transparent;color:#dbe2e7;font-size:18px;margin-left:3px}.customer-btn{background:#17222b;color:#fff;padding:12px 14px;border-radius:13px;margin-right:8px}.customer-list{max-height:190px;overflow:auto;margin-top:12px}.customer-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:7px}.customer-item small{display:block;color:#9da8b1;margin-top:3px}.actions .wa{display:inline-block;background:#16c76b;color:#071018;font-size:12px;font-weight:900;padding:8px 10px;border-radius:9px;text-decoration:none;margin-left:4px;white-space:nowrap}
+.empty{text-align:center;color:#9da8b1;padding:20px}.fab{position:fixed;right:25px;bottom:25px;width:58px;height:58px;border-radius:50%;background:var(--yellow);font-size:28px}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.box{width:min(440px,100%);background:#0b141c;border:1px solid var(--line);border-radius:20px;padding:22px}.box h3{margin-top:0;color:var(--yellow)}
+label{display:block;font-size:12px;color:#aeb8c0;margin:12px 0 6px}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#071018;color:#fff;font-size:16px}
+.formbuttons{display:flex;gap:10px;margin-top:18px}.secondary{background:#17222b;color:#fff;padding:12px 16px;border-radius:10px}
+footer{margin-top:25px;padding:18px;color:#aeb8c0;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){.app{padding:14px}.grid{grid-template-columns:1fr}.brand{font-size:22px}header .primary{display:none}.slot{grid-template-columns:65px 1fr auto}}
+.weekbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.weekbtn{flex:1;min-width:140px;background:#0b141c;border:1px solid var(--line);color:#aeb8c0;padding:11px 12px;border-radius:13px;font-size:13px}.weekbtn.active{color:var(--yellow);border-color:var(--yellow)}.copybtn{background:var(--green);color:#071018;padding:12px 16px;border-radius:13px;flex:1;min-width:200px}
+.daytab{flex:1;line-height:1.25}.daytab small{display:block;font-size:12px;color:#7f8b94;font-weight:700}.daytab.active small{color:var(--yellow)}.daytab b{display:block;font-size:11px;color:var(--green);letter-spacing:1px}.daytab.closedday{opacity:.5}
+.suggest{position:absolute;left:0;right:0;top:100%;z-index:5;background:#0b141c;border:1px solid var(--yellow);border-radius:10px;margin-top:4px;overflow:hidden;display:none}.suggest.show{display:block}.suggest div{padding:11px 12px;border-bottom:1px solid var(--line);cursor:pointer}.suggest div:last-child{border:0}.suggest div:hover{background:#17222b}.suggest small{color:#9da8b1;margin-left:8px}
+.status.past{background:#2a3640;color:#9da8b1}.toast{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:var(--green);color:#071018;font-weight:800;padding:12px 18px;border-radius:12px;display:none;z-index:20;max-width:90%;text-align:center}.toast.show{display:block}
+.modal{overflow:auto}
+.monthnav{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:18px;font-weight:900;font-size:19px;color:var(--yellow)}.monthnav button{background:#0b141c;border:1px solid var(--line);color:var(--yellow);width:44px;height:44px;border-radius:12px;font-size:24px;line-height:1}.monthnav span{min-width:170px;text-align:center}
+.weekbtn{min-width:100px}.weekbtn small{display:block;font-size:11px;color:#7f8b94;font-weight:700;margin-top:3px}.weekbtn.active small{color:var(--yellow)}.daytab.pastday{opacity:.4}
+.linkbtn{background:transparent;color:var(--yellow);padding:10px 0 0;font-size:13px}
+
+/* ---------- Estética: vidrio suave ---------- */
+:root{--hair:rgba(255,255,255,.10);--hl:rgba(255,255,255,.14)}
+html{-webkit-tap-highlight-color:transparent}
+body{background:#050b10;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;filter:blur(40px);background:
+ radial-gradient(34% 28% at 14% 12%,rgba(255,217,40,.15),transparent 70%),
+ radial-gradient(32% 28% at 88% 10%,rgba(70,140,255,.13),transparent 70%),
+ radial-gradient(38% 32% at 84% 82%,rgba(22,199,107,.10),transparent 70%),
+ radial-gradient(34% 28% at 6% 88%,rgba(225,48,108,.09),transparent 70%)}
+.app{padding-bottom:130px}
+.brand{background:linear-gradient(180deg,#ffe97a,#ffd928 60%,#e0ac00);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:5px}
+.sub{letter-spacing:7px;font-size:11px;color:#8d9aa4}
+button{transition:background .2s,border-color .2s,transform .15s;font-family:inherit}
+button:active{transform:scale(.97)}
+
+.card,.box{background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(9,17,25,.58);
+ backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
+ border:1px solid var(--hair);box-shadow:inset 0 1px 0 var(--hl),0 20px 44px -26px rgba(0,0,0,.8)}
+.card{border-radius:26px}
+.box{border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.03)),rgba(11,20,29,.80)}
+h2{letter-spacing:.3px}
+
+.days{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(9,17,25,.55);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid var(--hair);border-radius:24px;padding:6px;gap:4px;box-shadow:inset 0 1px 0 var(--hl)}
+.daytab{border-radius:18px;color:#a9b5be}
+.daytab.active{color:var(--yellow);background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+@media(max-width:760px){.daytab{min-width:84px}}
+
+.customer-btn,.weekbtn,.monthnav button,.secondary{background:rgba(255,255,255,.06);border:1px solid var(--hair);color:#f1f4f6;box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+.weekbtn{border-radius:16px;color:#b5c0c8}
+.weekbtn.active{color:var(--yellow);background:rgba(255,217,40,.09);border-color:rgba(255,217,40,.42)}
+.monthnav span{letter-spacing:1px;text-transform:uppercase;font-size:17px}
+.primary{background:linear-gradient(180deg,#ffe24f,#f5c400);color:#241b00;border:0;box-shadow:0 8px 18px -10px rgba(0,0,0,.8)}
+.copybtn{background:rgba(22,199,107,.20);color:#d6ffe8;border:1px solid rgba(22,199,107,.50);box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+.copybtn[style]{background:rgba(225,48,108,.22)!important;color:#ffe3ec!important;border:1px solid rgba(225,48,108,.5)!important}
+.danger{background:rgba(255,49,80,.18);color:#ffc9d2;border:1px solid rgba(255,49,80,.45);padding:12px 16px;border-radius:12px;margin-left:auto}
+
+.slot{background:rgba(255,255,255,.04);border:1px solid var(--hair);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.time{background:rgba(255,255,255,.06);color:var(--yellow);border:1px solid var(--hair);border-radius:13px;font-variant-numeric:tabular-nums}
+.status{letter-spacing:.9px}
+.status.free{background:rgba(22,199,107,.14);color:#5fe39c;border:1px solid rgba(22,199,107,.42)}
+.status.busy{background:rgba(255,49,80,.14);color:#ff8fa0;border:1px solid rgba(255,49,80,.42)}
+.status.extra{background:rgba(255,217,40,.10);color:var(--yellow);border:1px solid rgba(255,217,40,.45);margin-left:6px}
+.status.past{background:rgba(255,255,255,.06);color:#9aa6af;border:1px solid var(--hair)}
+.closed{background:rgba(255,255,255,.06);border:1px solid var(--hair);letter-spacing:1px;font-weight:800;font-size:12px}
+.name{font-size:16px}
+.service{color:#a9b5be}
+.actions button{border-radius:12px;width:40px;height:40px}
+.actions .wa{width:auto;height:auto;background:rgba(22,199,107,.85);color:#04160d;border:0}
+@media(hover:hover){.slot:hover{border-color:rgba(255,217,40,.30)}.actions button:hover{background:rgba(255,255,255,.08)}}
+
+.fab{background:linear-gradient(180deg,#ffe24f,#f5c400);color:#241b00;border:0;box-shadow:0 12px 26px -8px rgba(0,0,0,.8)}
+
+.modal{background:rgba(2,6,10,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+label{letter-spacing:.8px;text-transform:uppercase;font-size:11px;font-weight:700;color:#a9b5be}
+input,select{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#fff;color-scheme:dark;border-radius:14px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:none;border-color:rgba(255,217,40,.7);box-shadow:0 0 0 3px rgba(255,217,40,.12)}
+select option{background:#0d1923;color:#fff}
+.customer-item{background:rgba(255,255,255,.04);border:1px solid var(--hair);border-radius:14px}
+.suggest{background:rgba(14,26,36,.94);border:1px solid rgba(255,217,40,.4);box-shadow:0 20px 40px -14px #000}
+.toast{background:rgba(22,199,107,.92);color:#04160d;box-shadow:0 12px 26px -10px rgba(0,0,0,.7)}
+footer{margin-top:30px;color:#8d9aa4;border-top:1px solid var(--hair)}
+header>div:last-child{display:flex;gap:8px;flex-shrink:0}.customer-btn{margin-right:0}
+@media(max-width:760px){header{gap:10px}.sub{letter-spacing:4px}.customer-btn{padding:10px 12px;font-size:13px;white-space:nowrap}}
+@media(max-width:400px){.brand{letter-spacing:2px;font-size:20px}.sub{letter-spacing:3px}.customer-btn{padding:9px 10px}}
+textarea{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:16px;font-family:inherit;resize:vertical;color-scheme:dark}
+textarea:focus{outline:none;border-color:rgba(255,217,40,.7);box-shadow:0 0 0 3px rgba(255,217,40,.12)}
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ShineZone">
+<meta name="theme-color" content="#050b10">
+<link rel="icon" type="image/png" sizes="1024x1024" href="icon-1024.png">
+<link rel="apple-touch-icon" href="icon-1024.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ShineZone"></head>
+<body>
+<div class="app">
+<header>
+  <div><div class="brand">SHINEZONE</div><div class="sub">DETAIL · TURNOS</div></div>
+  <div><button class="customer-btn" onclick="openVoice()">🎤 Voz</button><button class="customer-btn" onclick="openCustomers()">👥 Clientes</button><button class="primary" onclick="openNew()">＋ Agregar turno</button></div>
+</header>
+<div class="weekbar" id="weekbar"></div>
+<div class="days" id="tabs"></div>
+<div class="grid" id="cards"></div>
+<footer><span>📍 Ensenada</span><span>📞 +54 221 306-1976</span><span>◎ @ShineZone.detail</span><span style="opacity:.55;font-size:11px">versión 8</span></footer>
+</div>
+<button class="fab" onclick="openNew()">＋</button>
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="modal">
+<div class="box">
+<h3 id="modalTitle">Agregar turno</h3>
+<label>Día</label><select id="day"></select>
+<label>Horario</label><select id="time"></select>
+<input id="customTime" type="time" style="display:none">
+<button type="button" class="linkbtn" id="toggleCustom" onclick="toggleCustom()">🕐 Poner otro horario</button>
+<label>Nombre del cliente</label>
+<div style="position:relative"><input id="name" autocomplete="off" placeholder="Escribí las primeras letras del nombre"><div class="suggest" id="suggest"></div></div>
+<label>WhatsApp del cliente</label><input id="phone" type="tel" inputmode="tel" placeholder="Ej: 221 306 1976">
+<div style="font-size:11px;color:#9da8b1;margin-top:5px">Podés poner el número con o sin código de país (Argentina). Ej: 2213061976 o 5492213061976.</div>
+<label>Servicio (opcional)</label><input id="service" placeholder="Ej: Detailing completo">
+<div class="formbuttons">
+<button class="primary" onclick="saveBooking()">Guardar</button>
+<button class="secondary" onclick="closeModal()">Cancelar</button>
+<button class="danger" id="delBtn" onclick="deleteFromForm()" style="display:none">🗑 Eliminar</button>
+</div>
+</div></div>
+
+<div class="modal" id="customersModal">
+<div class="box">
+<h3>Clientes guardados</h3>
+<label>Nombre y apellido</label><input id="customerName" placeholder="Ej: Juan Pérez">
+<label>WhatsApp</label><input id="customerPhone" type="tel" inputmode="tel" placeholder="Ej: 221 306 1976">
+<div class="formbuttons">
+<button class="primary" onclick="saveCustomer()">Guardar cliente</button>
+<button class="secondary" onclick="closeCustomers()">Cerrar</button>
+</div>
+<div id="customerList" class="customer-list"></div>
+</div></div>
+
+<div class="modal" id="voiceModal">
+<div class="box">
+<h3>🎤 Turno por voz</h3>
+<div style="font-size:13px;color:#a9b5be;line-height:1.5">Decilo o escribilo, por ejemplo:<br><i>"Agendá a Juan Pérez el jueves a las 11 y media, pulido"</i></div>
+<button class="primary" id="micBtn" onclick="toggleListening()" style="width:100%;margin-top:14px">🎤 Hablar</button>
+<label>Lo que entendí (podés corregirlo)</label>
+<textarea id="voiceText" rows="3" autocapitalize="sentences" placeholder="Tocá acá y usá el micrófono del teclado si querés dictar"></textarea>
+<div id="voiceHint" style="font-size:12px;color:#d9b84a;margin-top:8px;line-height:1.4"></div>
+<div class="formbuttons">
+<button class="primary" onclick="understandVoice()">Armar turno</button>
+<button class="secondary" onclick="closeVoice()">Cancelar</button>
+</div>
+</div></div>
+
+<div class="modal" id="confirmModal">
+<div class="box">
+<h3 id="confirmTitle">Confirmar</h3>
+<div id="confirmMsg" style="color:#d3dbe0;line-height:1.45;white-space:pre-line"></div>
+<div class="formbuttons">
+<button class="primary" id="confirmOk" onclick="answerConfirm(true)">Aceptar</button>
+<button class="secondary" id="confirmNo" onclick="answerConfirm(false)">Cancelar</button>
+</div>
+</div></div>
+
+<script>
+const DAYS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const schedule={"Lunes":[],"Martes":["10:00","13:00"],"Miércoles":["15:00"],"Jueves":["10:00","13:00","15:30"],"Viernes":["14:00","16:00"],"Sábado":["09:00","12:00","15:00"],"Domingo":[]};
+const closed=[];
+const MONTHS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+let viewYear,viewMonth;
+const $=id=>document.getElementById(id);
+const tabsEl=$("tabs"),cardsEl=$("cards"),modalEl=$("modal"),dayEl=$("day"),timeEl=$("time"),nameEl=$("name"),serviceEl=$("service"),phoneEl=$("phone"),titleEl=$("modalTitle"),customersModalEl=$("customersModal"),suggestEl=$("suggest");
+
+/* ---------- Fechas ---------- */
+function pad(n){return String(n).padStart(2,"0")}
+function dateKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function short(d){return pad(d.getDate())+"/"+pad(d.getMonth()+1)}
+function parseKey(k){const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)}
+function todayKey(){return dateKey(new Date())}
+// Semanas de calendario del mes: siempre Lunes a Domingo, tantas semanas como tenga el mes
+function buildDays(y,mo){
+ const first=new Date(y,mo,1),dim=new Date(y,mo+1,0).getDate();
+ const offset=(first.getDay()+6)%7; // lunes=0 ... domingo=6
+ const weeks=Math.ceil((offset+dim)/7);
+ return Array.from({length:weeks*7},(_,i)=>{const d=new Date(y,mo,1-offset+i);return {date:d,key:dateKey(d),name:DAYS[d.getDay()],i,inMonth:d.getMonth()===mo}});
+}
+const _now=new Date();viewYear=_now.getFullYear();viewMonth=_now.getMonth();
+let days=buildDays(viewYear,viewMonth);
+function dayInfo(k){return days.find(x=>x.key===k)}
+function defaultKey(){const t=todayKey();return dayInfo(t)?t:(days.find(d=>d.inMonth&&!closed.includes(d.name))||days.find(d=>d.inMonth)).key}
+function isPast(dayObj,t){ // horario ya pasado (días anteriores a hoy, o la hora de hoy que ya transcurrió)
+ const tk=todayKey();
+ if(dayObj.key<tk)return true;
+ if(dayObj.key>tk)return false;
+ const[h,m]=t.split(":").map(Number);const n=new Date();
+ return n.getHours()*60+n.getMinutes()>=h*60+m;
+}
+
+/* ---------- Confirmaciones propias (no dependen del navegador) ---------- */
+let _confirmCb=null;
+function askConfirm(msg,okLabel,cb,single){
+ $("confirmMsg").textContent=msg;$("confirmOk").textContent=okLabel||"Aceptar";
+ $("confirmNo").style.display=single?"none":"";$("confirmTitle").textContent=single?"Aviso":"Confirmar";
+ _confirmCb=cb||null;$("confirmModal").classList.add("show");
+}
+function notify(msg){askConfirm(msg,"Entendido",null,true)}
+function answerConfirm(ok){$("confirmModal").classList.remove("show");const cb=_confirmCb;_confirmCb=null;if(ok&&cb)cb()}
+
+/* ---------- Datos ---------- */
+let bookings={};try{bookings=JSON.parse(localStorage.getItem("shinezone_bookings")||"{}")}catch(e){bookings={}}
+let customers=[];try{customers=JSON.parse(localStorage.getItem("shinezone_customers")||"[]")}catch(e){customers=[]}
+// Migración: turnos viejos guardados por nombre de día ("Martes_10:00") -> próxima fecha de ese día
+(function migrate(){
+ let changed=false;
+ Object.keys(bookings).forEach(k=>{
+  const m=k.match(/^([^_\d-]+)_(\d\d:\d\d)$/);
+  if(!m)return;
+  let target=null;for(let i=0;i<14&&!target;i++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);if(DAYS[d.getDay()]===m[1])target={key:dateKey(d)}}
+  if(target){const nk=target.key+"_"+m[2];if(!bookings[nk])bookings[nk]=bookings[k];}
+  delete bookings[k];changed=true;
+ });
+ if(changed)persist();
+})();
+let selectedKey=defaultKey(),selectedWeek=0,editingKey=null;
+function key(dk,t){return dk+"_"+t}
+function persist(){try{localStorage.setItem("shinezone_bookings",JSON.stringify(bookings));return true}catch(e){notify("El navegador no permite guardar los turnos. Abrí la app directamente en Safari/Chrome y probá de nuevo.");return false}}
+function persistCustomers(){try{localStorage.setItem("shinezone_customers",JSON.stringify(customers));return true}catch(e){notify("No se pudieron guardar los clientes en este navegador.");return false}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2600)}
+function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()}
+function validPhone(p){return /^[+\d\s().-]{7,20}$/.test(p)}
+
+/* ---------- WhatsApp ---------- */
+function waNumber(p){
+ let d=String(p||"").replace(/\D/g,"");
+ d=d.replace(/^00/,"");
+ if(d.startsWith("54")){ if(!d.startsWith("549")&&d.length===12)d="549"+d.slice(2); return d}
+ d=d.replace(/^0/,"");
+ d=d.replace(/^(\d{2,4})15(\d{6,8})$/,"$1$2"); // saca el 15
+ if(d.length===10)return "549"+d;
+ return d;
+}
+function sendReminder(dk,t){
+ const b=bookings[key(dk,t)];if(!b)return;
+ const num=waNumber(b.phone);
+ if(!/^\d{10,15}$/.test(num)){notify("Revisá el número de WhatsApp de este turno.");return}
+ const d=parseKey(dk);
+ const msg=`Hola👋 Te escribo para recordarte tu turno el ${DAYS[d.getDay()].toLowerCase()} ${short(d)} a las ${t} hs. ¡Te esperamos!`;
+ window.open("https://wa.me/"+num+"?text="+encodeURIComponent(msg),"_blank");
+}
+
+/* ---------- Clientes ---------- */
+function refreshCustomerSuggestions(){}
+function openCustomers(){renderCustomers();$("customerName").value="";$("customerPhone").value="";customersModalEl.classList.add("show")}
+function closeCustomers(){customersModalEl.classList.remove("show")}
+function upsertCustomer(name,phone){
+ const i=customers.findIndex(c=>norm(c.name)===norm(name));
+ if(i>=0)customers[i]={name,phone};else customers.push({name,phone});
+}
+function saveCustomer(){
+ const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim();
+ if(!name){notify("Poné el nombre del cliente.");return}
+ if(!phone){notify("Poné el WhatsApp del cliente.");return}
+ if(!validPhone(phone)){notify("Revisá el número de WhatsApp.");return}
+ upsertCustomer(name,phone);
+ if(persistCustomers()){renderCustomers();$("customerName").value="";$("customerPhone").value="";toast("Cliente guardado ✔")}
+}
+function sortedCustomers(){return customers.slice().sort((a,b)=>a.name.localeCompare(b.name,"es"))}
+function renderCustomers(){
+ const el=$("customerList");
+ if(!customers.length){el.innerHTML='<div class="empty">Todavía no guardaste clientes.</div>';return}
+ el.innerHTML=sortedCustomers().map((c,i)=>`<div class="customer-item"><div><strong>${esc(c.name)}</strong><small>${esc(c.phone)}</small></div><button class="secondary" onclick="deleteCustomer(${i})">Eliminar</button></div>`).join("");
+}
+function deleteCustomer(i){
+ const c=sortedCustomers()[i];if(!c)return;
+ askConfirm("¿Eliminar a "+c.name+" de la lista?","Eliminar",()=>{
+  customers=customers.filter(x=>x!==customers.find(y=>y.name===c.name));
+  if(persistCustomers())renderCustomers();
+ });
+}
+// Sugerencias: solo aparecen cuando escribís letras parecidas al nombre
+function showSuggestions(){
+ const q=norm(nameEl.value);
+ if(!q){suggestEl.classList.remove("show");return}
+ const list=sortedCustomers().filter(c=>{const n=norm(c.name);return n.startsWith(q)||n.split(/\s+/).some(w=>w.startsWith(q))||n.includes(q)}).filter(c=>norm(c.name)!==q).slice(0,5);
+ if(!list.length){suggestEl.classList.remove("show");return}
+ suggestEl.innerHTML=list.map((c,i)=>`<div data-i="${i}">${esc(c.name)}<small>${esc(c.phone)}</small></div>`).join("");
+ suggestEl._list=list;suggestEl.classList.add("show");
+}
+suggestEl.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ const div=e.target.closest("[data-i]");if(!div)return;
+ const c=suggestEl._list[+div.dataset.i];
+ nameEl.value=c.name;phoneEl.value=c.phone;suggestEl.classList.remove("show");
+});
+nameEl.addEventListener("input",()=>{
+ showSuggestions();
+ const c=customers.find(c=>norm(c.name)===norm(nameEl.value));
+ if(c)phoneEl.value=c.phone;
+});
+nameEl.addEventListener("blur",()=>setTimeout(()=>suggestEl.classList.remove("show"),150));
+
+/* ---------- Pantalla ---------- */
+function weekDays(w){return days.slice(w*7,w*7+7)}
+function weekLabel(w){const wd=weekDays(w);return short(wd[0].date)+" al "+short(wd[6].date)}
+function render(){
+ const sel=dayInfo(selectedKey)||days[0];selectedKey=sel.key;selectedWeek=Math.floor(sel.i/7);
+ const nw=days.length/7;
+ $("weekbar").innerHTML=`<div class="monthnav"><button onclick="changeMonth(-1)" aria-label="Mes anterior">‹</button><span>${MONTHS[viewMonth]} ${viewYear}</span><button onclick="changeMonth(1)" aria-label="Mes siguiente">›</button></div>`+Array.from({length:nw},(_,w)=>`<button class="weekbtn ${w===selectedWeek?'active':''}" onclick="selectWeek(${w})">Semana ${w+1}<small>${weekLabel(w)}</small></button>`).join("")+`<button class="copybtn" onclick="copyAvailability()">📋 Copiar disponibilidad de semana</button><button class="copybtn" style="background:#e1306c;color:#fff" onclick="shareStory()">📸 Historia de Instagram</button><button class="weekbtn" style="flex:0 0 auto;min-width:0" onclick="openInstagram()">Abrir Instagram ↗</button>`;
+ tabsEl.innerHTML=weekDays(selectedWeek).map(x=>`<button class="daytab ${x.key===selectedKey?'active':''} ${closed.includes(x.name)?'closedday':''} ${x.key<todayKey()?'pastday':''}" onclick="selectDay('${x.key}')">${x.name.slice(0,3)}<small>${short(x.date)}</small>${x.key===todayKey()?'<b>HOY</b>':''}</button>`).join("");
+ const at=tabsEl.querySelector(".daytab.active");if(at&&tabsEl.scrollWidth>tabsEl.clientWidth)tabsEl.scrollLeft=at.offsetLeft-(tabsEl.clientWidth-at.offsetWidth)/2;
+ const d=sel,title=`${d.name} ${short(d.date)}`;
+ const isClosed=closed.includes(d.name);
+ const base=isClosed?[]:(schedule[d.name]||[]);
+ const pre=d.key+"_";
+ const extras=Object.keys(bookings).filter(k=>k.startsWith(pre)).map(k=>k.slice(pre.length)).filter(t=>!base.includes(t));
+ const times=[...base,...extras].sort();
+ if(isClosed&&!times.length){
+  cardsEl.innerHTML=`<div class="card" style="grid-column:1/-1"><h2>${title}</h2><span class="closed">NO TRABAJO</span><div class="empty">No hay turnos disponibles este día.</div></div>`;return;
+ }
+ cardsEl.innerHTML=`<div class="card" style="grid-column:1/-1"><h2>Turnos del ${title}</h2>${isClosed?'<span class="closed">NO TRABAJO · solo turnos extra</span>':''}${
+  times.length?times.map(t=>{
+   const b=bookings[key(d.key,t)],past=isPast(d,t);
+   return `<div class="slot">
+    <div class="time">${t}</div>
+    <div>${b
+     ?`<span class="status busy">OCUPADO</span>${extras.includes(t)?'<span class="status extra">EXTRA</span>':''}<div class="name">${esc(b.name)}</div><div class="service">${esc(b.service||"")}</div>${b.phone?`<div class="service">WhatsApp: ${esc(b.phone)}</div><div class="actions"><button class="wa" style="margin-left:0;margin-top:6px;border:0;cursor:pointer" onclick="sendReminder('${d.key}','${t}')">Enviar recordatorio ↗</button></div>`:`<div class="service">Agregá un WhatsApp al editar el turno</div>`}`
+     :(past?`<span class="status past">PASADO</span>`:`<span class="status free">DISPONIBLE</span><div class="service">Podés agendar este turno</div>`)}
+    </div>
+    <div class="actions">${b
+     ?`<button title="Editar" onclick="editBooking('${d.key}','${t}')">✎</button><button title="Eliminar" onclick="deleteBooking('${d.key}','${t}')">🗑</button>`
+     :`<button title="Agendar" onclick="openNewFor('${d.key}','${t}')">＋</button>`}
+    </div>
+   </div>`}).join(""):`<div class="empty">${base.length?"No hay turnos cargados para este día.":"Sin horarios fijos este día. Agendá a la hora que quieras."}${d.key>=todayKey()?`<div style="margin-top:14px"><button class="primary" onclick="openNewFor('${d.key}')">＋ Agregar turno</button></div>`:""}</div>`
+ }</div>`;
+}
+function selectDay(k){selectedKey=k;render()}
+function selectWeek(w){
+ const wd=weekDays(w);
+ const pick=wd.find(x=>x.key===todayKey())||wd.find(x=>x.inMonth&&!closed.includes(x.name)&&x.key>=todayKey())||wd.find(x=>x.inMonth&&!closed.includes(x.name))||wd[0];
+ selectedKey=pick.key;render();
+}
+function changeMonth(delta){
+ const d=new Date(viewYear,viewMonth+delta,1);viewYear=d.getFullYear();viewMonth=d.getMonth();
+ days=buildDays(viewYear,viewMonth);selectedKey=defaultKey();render();
+}
+
+/* ---------- Copiar disponibilidad ---------- */
+function availabilityText(w){
+ const wd=weekDays(w);
+ const lines=["🚗✨ *ShineZone Detail* — Turnos disponibles","Semana del "+weekLabel(w),""];
+ let any=false;
+ wd.forEach(d=>{
+  if(closed.includes(d.name))return;
+  const free=(schedule[d.name]||[]).filter(t=>!bookings[key(d.key,t)]&&!isPast(d,t));
+  if(!free.length)return;
+  any=true;
+  lines.push(`📅 ${d.name} ${d.date.getDate()}`);free.forEach(t=>lines.push("• "+t));lines.push("");
+ });
+ if(!any)lines.push("Por el momento no quedan turnos disponibles esta semana.");
+ else{lines.push("Decime cuál te queda mejor y te lo reservo. 🙌");}
+ return lines.join("\n");
+}
+function copyAvailability(){
+ const text=availabilityText(selectedWeek);
+ const done=()=>toast("✔ Disponibilidad copiada");
+ const fallback=()=>{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){prompt("Copiá el mensaje:",text)}document.body.removeChild(ta)};
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(done,fallback);else fallback();
+}
+
+
+/* ---------- Historia de Instagram ---------- */
+const IG_USER="ShineZone.detail";
+function openInstagram(){window.open("https://www.instagram.com/"+IG_USER+"/","_blank")}
+function storyCanvas(w,bg){
+ const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1a24");g.addColorStop(1,"#050b10");x.fillStyle=g;x.fillRect(0,0,W,H);
+ if(bg){x.drawImage(bg,0,0,W,H);const o=x.createLinearGradient(0,0,0,H);o.addColorStop(0,"rgba(5,11,16,.60)");o.addColorStop(.5,"rgba(5,11,16,.30)");o.addColorStop(1,"rgba(5,11,16,.82)");x.fillStyle=o;x.fillRect(0,0,W,H);}
+ x.fillStyle="#ffd928";x.fillRect(0,0,W,14);x.fillRect(0,H-14,W,14);
+ x.textAlign="center";x.textBaseline="alphabetic";
+ x.fillStyle="#ffd928";x.font="900 110px Arial,Helvetica,sans-serif";x.fillText("SHINEZONE",W/2,230);
+ x.fillStyle="#9da8b1";x.font="700 34px Arial,Helvetica,sans-serif";x.fillText("D E T A I L",W/2,290);
+ x.fillStyle="#fff";x.font="900 76px Arial,Helvetica,sans-serif";x.fillText("TURNOS DISPONIBLES",W/2,445);
+ x.fillStyle="#ffd928";x.font="700 44px Arial,Helvetica,sans-serif";x.fillText("Semana del "+weekLabel(w),W/2,515);
+ const rows=weekDays(w).filter(d=>!closed.includes(d.name)).map(d=>({d,free:(schedule[d.name]||[]).filter(t=>!isPast(d,t)).map(t=>({t,busy:!!bookings[key(d.key,t)]}))})).filter(r=>r.free.length);
+ const top=590,bottom=1640;
+ if(!rows.length){
+  x.fillStyle="#fff";x.font="800 54px Arial,Helvetica,sans-serif";x.fillText("Por ahora no quedan turnos",W/2,1000);x.fillText("disponibles esta semana",W/2,1075);
+ }else{
+  const rh=Math.min(200,(bottom-top)/rows.length);
+  rows.forEach((r,i)=>{
+   const y=top+i*rh,h=rh-22;
+   x.fillStyle=bg?"rgba(8,16,23,.66)":"#0f1d28";rr(x,70,y,W-140,h,28);x.fill();
+   x.strokeStyle="#25333f";x.lineWidth=2;rr(x,70,y,W-140,h,28);x.stroke();
+   x.textAlign="left";x.fillStyle="#ffd928";x.font="900 46px Arial,Helvetica,sans-serif";x.fillText(r.d.name.toUpperCase(),110,y+h/2+4);
+   x.fillStyle="#9da8b1";x.font="700 30px Arial,Helvetica,sans-serif";x.fillText(short(r.d.date),110,y+h/2+48);
+   // horarios (pills alineadas a la derecha)
+   x.font="900 40px Arial,Helvetica,sans-serif";
+   const pw=150,ph=76,gap=14;let px=W-110-(r.free.length*pw+(r.free.length-1)*gap);
+   if(px<420){}
+   r.free.forEach(o=>{
+    const py=y+(h-ph)/2,cx=px+pw/2,ty=y+h/2+14;
+    x.textAlign="center";
+    if(o.busy){
+     x.fillStyle="#3a1620";rr(x,px,py,pw,ph,38);x.fill();x.strokeStyle="#ff3150";x.lineWidth=3;rr(x,px,py,pw,ph,38);x.stroke();
+     x.fillStyle="#ff6b80";x.fillText(o.t,cx,ty);
+     const tw=x.measureText(o.t).width;x.fillRect(cx-tw/2-6,py+ph/2-2,tw+12,5);
+    }else{
+     x.fillStyle="#16c76b";rr(x,px,py,pw,ph,38);x.fill();x.fillStyle="#071018";x.fillText(o.t,cx,ty);
+    }
+    px+=pw+gap});
+  });
+ }
+ x.textAlign="center";x.fillStyle="#fff";x.font="800 46px Arial,Helvetica,sans-serif";x.fillText("Reservá escribiéndome por mensaje 📲",W/2,1740);
+ x.fillStyle="#ffd928";x.font="900 48px Arial,Helvetica,sans-serif";x.fillText("@"+IG_USER,W/2,1810);
+ x.fillStyle="#9da8b1";x.font="700 32px Arial,Helvetica,sans-serif";x.fillText("📍 Ensenada",W/2,1865);
+ return c;
+}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+const BG_FILES=["fondo1.jpg","fondo2.jpg","fondo3.jpg"];
+function nextBackground(){
+ let n=0;try{n=parseInt(localStorage.getItem("shinezone_bg")||"0",10)||0;localStorage.setItem("shinezone_bg",String((n+1)%BG_FILES.length))}catch(e){n=Math.floor(Math.random()*BG_FILES.length)}
+ return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=BG_FILES[n%BG_FILES.length]});
+}
+async function shareStory(){
+ const bg=await nextBackground();
+ const c=storyCanvas(selectedWeek,bg);
+ c.toBlob(async blob=>{
+  if(!blob){notify("No se pudo generar la imagen.");return}
+  const file=new File([blob],"turnos-shinezone.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==="AbortError")return}
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="turnos-shinezone.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  toast("Imagen guardada. Subila como historia en Instagram 📸");
+ },"image/png");
+}
+
+/* ---------- Turnos ---------- */
+let customMode=false; // true = horario libre (a la hora que quiera)
+const customTimeEl=$("customTime"),toggleCustomEl=$("toggleCustom");
+function applyModeUI(){
+ timeEl.style.display=customMode?"none":"";
+ customTimeEl.style.display=customMode?"block":"none";
+ toggleCustomEl.textContent=customMode?"↩ Usar horarios predeterminados":"🕐 Poner otro horario";
+}
+function setCustom(on){
+ const cur=dayEl.value;customMode=on;applyModeUI();fillDays(cur);
+ const d=dayInfo(cur);if(d&&(on||!closed.includes(d.name)))dayEl.value=cur;
+ updateTimes();
+}
+function toggleCustom(){
+ if(customMode&&!hasDefaults(dayEl.value)){notify("Este día no tiene horarios predeterminados: poné la hora a mano.");return}
+ setCustom(!customMode);
+}
+function hasDefaults(dk){const d=dayInfo(dk);return !!d&&!closed.includes(d.name)&&(schedule[d.name]||[]).length>0}
+function isDefaultTime(dk,t){const d=dayInfo(dk);return !!d&&!closed.includes(d.name)&&(schedule[d.name]||[]).includes(t)}
+function toMin(t){const[h,m]=t.split(":").map(Number);return h*60+m}
+function fillDays(extra){dayEl.innerHTML=days.filter(d=>(customMode||!closed.includes(d.name))&&(d.key>=todayKey()||d.key===extra)).map(d=>`<option value="${d.key}">${d.name} ${short(d.date)}${d.key===todayKey()?' (hoy)':''}${closed.includes(d.name)?' · no trabajo':''}</option>`).join("");updateTimes()}
+function updateTimes(){const d=dayInfo(dayEl.value);timeEl.innerHTML=((d&&schedule[d.name])||[]).map(t=>`<option value="${t}">${t}</option>`).join("")}
+dayEl.addEventListener("change",()=>{updateTimes();if(!customMode&&!hasDefaults(dayEl.value))setCustom(true)});
+function firstOpenKey(){const ok=d=>!closed.includes(d.name);return (days.find(d=>d.key===selectedKey&&ok(d)&&d.key>=todayKey())||days.find(d=>ok(d)&&d.key>=todayKey())||days.find(ok)).key}
+function openForm(title,dk,t,b){
+ editingKey=null;$("delBtn").style.display="none";titleEl.textContent=title;
+ customMode=!!(t&&!isDefaultTime(dk,t))||!hasDefaults(dk);applyModeUI();fillDays(dk);
+ dayEl.value=dk;updateTimes();customTimeEl.value="";
+ if(t){if(customMode)customTimeEl.value=t;else timeEl.value=t}
+ nameEl.value=b?b.name:"";phoneEl.value=b?(b.phone||""):"";serviceEl.value=b?(b.service||""):"";
+ suggestEl.classList.remove("show");modalEl.classList.add("show");
+}
+function openNewFor(dk,t){openForm("Agregar turno",dk,t)}
+function openNew(){openForm("Agregar turno",firstOpenKey())}
+function editBooking(dk,t){openForm("Editar turno",dk,t,bookings[key(dk,t)]);editingKey=key(dk,t);$("delBtn").style.display=""}
+function deleteFromForm(){if(!editingKey)return;const k=editingKey,b=bookings[k];if(!b)return;askConfirm(`¿Sacar el turno de ${b.name}?`,"Eliminar",()=>{delete bookings[k];if(persist()){closeModal();render()}})}
+function saveBooking(){
+ const dk=dayEl.value,t=customMode?customTimeEl.value:timeEl.value,n=nameEl.value.trim(),phone=phoneEl.value.trim(),svc=serviceEl.value.trim();
+ if(!t){notify(customMode?"Poné la hora del turno.":"Elegí un horario.");return}
+ if(!n){notify("Poné el nombre del cliente.");return}
+ if(phone&&!validPhone(phone)){notify("Revisá el número de WhatsApp.");return}
+ const nk=key(dk,t),old=editingKey;
+ if(bookings[nk]&&nk!==old){notify("Ese turno ya está ocupado.");return}
+ let near=null;
+ if(customMode){ // aviso si queda muy cerca de otro turno del mismo día (no bloquea)
+  near=Object.keys(bookings).filter(k=>k.startsWith(dk+"_")&&k!==nk&&k!==old).map(k=>({t:k.slice(dk.length+1),b:bookings[k]})).find(x=>Math.abs(toMin(x.t)-toMin(t))<60)||null;
+ }
+ const commit=()=>{
+  if(old&&old!==nk)delete bookings[old];
+  bookings[nk]={name:n,phone,service:svc};
+  if(phone){upsertCustomer(n,phone);persistCustomers()}
+  if(persist()){selectedKey=dk;closeModal();render()}
+ };
+ if(near){askConfirm(`Ya tenés el turno de ${near.b.name} a las ${near.t} hs, a menos de 1 hora de las ${t}.\n\n¿Guardarlo igual?`,"Guardar igual",commit);return}
+ commit();
+}
+function deleteBooking(dk,t){const k=key(dk,t),b=bookings[k];if(!b)return;askConfirm(`¿Sacar el turno de ${b.name} de las ${t} hs?`,"Eliminar",()=>{delete bookings[k];if(persist())render()})}
+function closeModal(){modalEl.classList.remove("show");suggestEl.classList.remove("show")}
+Object.assign(window,{openCustomers,closeCustomers,saveCustomer,deleteCustomer,openNew,openNewFor,toggleCustom,deleteFromForm,askConfirm,answerConfirm,notify,saveBooking,closeModal,editBooking,deleteBooking,selectDay,selectWeek,changeMonth,copyAvailability,sendReminder,shareStory,openInstagram});
+
+/* ---------- Turno por voz ---------- */
+const WDAYS={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
+const MESES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+const NUMW={una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12};
+const MINW={cinco:5,diez:10,veinte:20,veinticinco:25,cuarto:15,media:30};
+const NW="una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce";
+const MW="media|cuarto|cinco|diez|veinte|veinticinco";
+const VERBOS="agenda|agendar|agendame|agendale|agendalo|anota|anotar|anotame|anotale|reserva|reservar|reservame|reservale|pone|poner|poneme|ponele|carga|cargar|cargame|cargale|programa|programar|agrega|agregar|agregame|agregale|crea|crear|sacame";
+const STOPNAME=new Set(["con","servicio","servicios","por","para","que","tipo","el","este","esta","hoy","manana","a","quiero","necesito"]);
+function fold(s){return s.split("").map(c=>{const b=c.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();return b.length===1?b:c}).join("")}
+function numTok(x){return /^\d+$/.test(x)?+x:NUMW[x]}
+function minTok(x){return /^\d+$/.test(x)?+x:MINW[x]}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function titleName(s){return s.split(" ").map(w=>/^(de|del|la|las|los|y|e)$/.test(w)?w:(w===w.toLowerCase()?w.charAt(0).toUpperCase()+w.slice(1):w)).join(" ")}
+function findCustomerByName(name){
+ const n=norm(name);if(!n)return null;
+ const exact=customers.find(c=>norm(c.name)===n);if(exact)return exact;
+ const cand=customers.filter(c=>{const p=norm(c.name).split(/\s+/);return p[0]===n||norm(c.name).startsWith(n+" ")});
+ return cand.length===1?cand[0]:null;
+}
+// Interpreta una frase tipo "agendá a Juan Pérez el jueves a las 11 y media, pulido"
+function parseVoice(text,now){
+ now=now||new Date();
+ const src=String(text||"").normalize("NFC").replace(/\s+/g," ").trim();
+ const t=fold(src);
+ const used=new Array(src.length).fill(false);
+ const mark=(i,l)=>{for(let k=i;k<i+l&&k<used.length;k++)used[k]=true};
+ const mk=()=>t.split("").map((c,i)=>used[i]?"_":c).join("");
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const dateFor=(d,mo)=>{let dt=new Date(today.getFullYear(),mo-1,d);if(dt<today)dt=new Date(today.getFullYear()+1,mo-1,d);return dt};
+ let date=null,wdIdx=null,nextWeek=false,m;
+ /* --- día --- */
+ if((m=/\b(?:el\s+)?(\d{1,2})\s*[\/-]\s*(\d{1,2})\b/.exec(mk()))&&+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31){date=dateFor(+m[1],+m[2]);mark(m.index,m[0].length)}
+ if(!date&&(m=new RegExp("\\b(?:el\\s+)?(\\d{1,2})\\s+de\\s+("+Object.keys(MESES).join("|")+")\\b").exec(mk()))){date=dateFor(+m[1],MESES[m[2]]);mark(m.index,m[0].length)}
+ if(!date&&(m=/\bpasado\s+manana\b/.exec(mk()))){date=addDays(today,2);mark(m.index,m[0].length)}
+ if(!date){
+  const s=mk(),re=/\bmanana\b/g;let mm;
+  while((mm=re.exec(s))){
+   const pre=s.slice(Math.max(0,mm.index-7),mm.index);
+   if(/(?:de|por|en|a)\s+la\s+$/.test(pre))continue;
+   date=addDays(today,1);mark(mm.index,6);break;
+  }
+ }
+ if(!date&&(m=/\bhoy\b/.exec(mk()))){date=new Date(today);mark(m.index,3)}
+ if(!date&&(m=new RegExp("\\b(?:(?:el|este|proximo)\\s+)*(lunes|martes|miercoles|jueves|viernes|sabado|domingo)(?:\\s+(?:que\\s+viene|proximo))?(?:\\s+\\d{1,2}\\b(?!\\s*(?::|\\.|h\\b|hs\\b|y\\b|menos\\b)))?").exec(mk()))){
+  wdIdx=WDAYS[m[1]];nextWeek=/que viene|proximo/.test(m[0]);mark(m.index,m[0].length);
+ }
+ if(!date&&wdIdx===null&&(m=/\bel\s+(\d{1,2})\b(?!\s*(?::|\.|h\b|hs\b|y\b|menos\b|de\b))/.exec(mk()))&&+m[1]>=1&&+m[1]<=31){
+  let dt=new Date(today.getFullYear(),today.getMonth(),+m[1]);if(dt<today)dt=new Date(today.getFullYear(),today.getMonth()+1,+m[1]);
+  date=dt;mark(m.index,m[0].length);
+ }
+ /* --- hora --- */
+ const afterPeriod=end=>{
+  const rest=mk().slice(end);
+  const p=/^\s*(?:(?:de|por|a|en)\s+la\s+)?(tarde|noche|manana|madrugada)\b/.exec(rest)||/^\s*(pm|am)\b/.exec(rest);
+  if(p){mark(end,p[0].length);return p[1]}
+  return null;
+ };
+ const fix=(h,per,is24)=>{
+  if(per==="tarde"||per==="noche"||per==="pm")return h<12?h+12:h;
+  if(per==="madrugada"||per==="am")return h===12?0:h;
+  if(per==="manana")return h;
+  if(!is24&&h>=1&&h<=7)return h+12;
+  return h;
+ };
+ const hr="(\\d{1,2}|"+NW+")";
+ const tryTime=()=>{
+  const s=mk();let r;
+  if((r=/\b(?:a\s+)?(?:las?\s+)?(\d{1,2})\s*[:.h]\s*(\d{2})\b(?:\s*(?:hs|horas?)\b)?/.exec(s))&&+r[1]<=23&&+r[2]<=59){
+   const per=afterPeriod(r.index+r[0].length);mark(r.index,r[0].length);
+   return [fix(+r[1],per,/^0/.test(r[1])||+r[1]>=13),+r[2]];
+  }
+  if((r=new RegExp("\\b(?:a\\s+)?(?:las?\\s+)?"+hr+"\\s+y\\s+("+MW+"|\\d{1,2})\\b").exec(s))){
+   const h=numTok(r[1]),mi=minTok(r[2]);
+   if(h>=1&&h<=23&&mi>=0&&mi<=59){const per=afterPeriod(r.index+r[0].length);mark(r.index,r[0].length);return [fix(h,per,h>=13),mi]}
+  }
+  if((r=new RegExp("\\b(?:a\\s+)?(?:las?\\s+)?"+hr+"\\s+menos\\s+("+MW+"|\\d{1,2})\\b").exec(s))){
+   const h=numTok(r[1]),x=minTok(r[2]);
+   if(h>=1&&h<=23&&x>=1&&x<=59){const per=afterPeriod(r.index+r[0].length);mark(r.index,r[0].length);const tot=fix(h,per,h>=13)*60-x;return [Math.floor(tot/60),tot%60]}
+  }
+  if((r=new RegExp("\\b(?:a\\s+)?las?\\s+"+hr+"\\b(?:\\s*(?:hs|horas?)\\b)?").exec(s))){
+   const h=numTok(r[1]);
+   if(h>=0&&h<=23){const per=afterPeriod(r.index+r[0].length);mark(r.index,r[0].length);return [fix(h,per,h>=13||h===0),0]}
+  }
+  if((r=/\b(?:a\s+)?(?:las?\s+)?(\d{1,2})\s*(?:hs|horas)\b/.exec(s))&&+r[1]<=23){
+   const per=afterPeriod(r.index+r[0].length);mark(r.index,r[0].length);return [fix(+r[1],per,+r[1]>=13),0];
+  }
+  if((r=/\bmediodia\b/.exec(s))){mark(r.index,r[0].length);return [12,0]}
+  return null;
+ };
+ let hh=null,mi=0;const tm=tryTime();if(tm){hh=tm[0];mi=tm[1]}
+ if(!date&&wdIdx!==null){
+  let add=(wdIdx-today.getDay()+7)%7;
+  if(add===0&&(nextWeek||(hh!==null&&hh*60+mi<=now.getHours()*60+now.getMinutes())))add=7;
+  date=addDays(today,add);
+ }
+ /* --- nombre --- */
+ const s2=mk();
+ const vr=new RegExp("^\\s*(?:(?:por favor|porfa|hola|dale|che|bueno|quiero|necesito|quisiera)\\s+)*(?:(?:"+VERBOS+")\\b\\s*)?(?:(?:un|el|ese|otro)\\s+)?(?:turno\\s+)?(?:nuevo\\s+)?").exec(s2);
+ const vi=vr?vr[0].length:0,hasCmd=!!vr&&vr[0].trim().length>0;
+ if(hasCmd)mark(0,vi);
+ let ni=-1;
+ if(hasCmd){
+  const pr=/\b(?:para|a|de)\s+(?:(?:el|la|los|las)\s+)?/g;pr.lastIndex=vi;let pm;
+  while((pm=pr.exec(s2))){const st=pm.index+pm[0].length;if(/[a-z]/.test(s2.charAt(st))){ni=st;break}}
+ }
+ if(ni<0){let q=vi;while(s2.charAt(q)===" ")q++;if(/[a-z]/.test(s2.charAt(q)))ni=q}
+ let name="",end=0;
+ if(ni>=0){
+  let p=ni,cnt=0;end=ni;
+  while(cnt<4){
+   let q=p;while(s2.charAt(q)===" ")q++;
+   const w=/^[a-z]+/.exec(s2.slice(q));
+   if(!w||STOPNAME.has(w[0]))break;
+   end=q+w[0].length;p=end;cnt++;
+  }
+  name=src.slice(ni,end).trim();
+  if(name)mark(0,end);
+ }
+ if(name)name=titleName(name);
+ const cust=name?findCustomerByName(name):null;
+ if(cust)name=cust.name;
+ /* --- servicio: lo que sobra --- */
+ const s3=mk(),pre=/\b(?:(?:de|por|a|en)\s+la\s+)?(?:tarde|noche|madrugada|manana)\b/g;let q;
+ while((q=pre.exec(s3)))mark(q.index,q[0].length);
+ let left=src.split("").map((c,i)=>used[i]?" ":c).join("").replace(/[,.;:]+/g," ").replace(/\s+/g," ").trim();
+ left=left.replace(/^(?:(?:con|para|por|servicio|servicios|de|del|tipo|y|el|la|un|una|quiero|necesito|hs|horas|turno)(?:\s+|$))+/i,"").replace(/\s+(?:hs|horas)$/i,"").trim();
+ const service=left?left.charAt(0).toUpperCase()+left.slice(1):"";
+ return {dk:date?dateKey(date):null,t:hh!==null?pad(hh)+":"+pad(mi):null,name,phone:cust?cust.phone:"",service};
+}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,micTimer=null;
+const voiceModalEl=$("voiceModal");
+function voiceHint(msg){$("voiceHint").textContent=msg||""}
+function setMic(on){listening=on;$("micBtn").textContent=on?"⏹ Escuchando… tocá para parar":"🎤 Hablar"}
+function openVoice(){
+ $("voiceText").value="";setMic(false);
+ voiceHint(!SR?"Este navegador no tiene dictado integrado. Tocá el cuadro y usá el micrófono 🎤 del teclado.":(navigator.standalone?"En la app instalada el micrófono a veces no anda. Si no responde, tocá el cuadro y usá el micrófono 🎤 del teclado.":""));
+ $("micBtn").style.display=SR?"":"none";
+ voiceModalEl.classList.add("show");
+}
+function closeVoice(){
+ try{if(rec)rec.abort()}catch(e){}
+ clearTimeout(micTimer);setMic(false);voiceModalEl.classList.remove("show");
+}
+function toggleListening(){
+ if(listening&&rec){try{rec.stop()}catch(e){}return}
+ if(!SR){voiceHint("Este navegador no tiene dictado integrado. Usá el micrófono 🎤 del teclado.");return}
+ let heard=false,finalTxt="";
+ try{rec=new SR()}catch(e){voiceHint("No se pudo iniciar el micrófono. Usá el micrófono 🎤 del teclado.");return}
+ rec.lang="es-AR";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+ rec.onstart=()=>{setMic(true);voiceHint("Hablá ahora…")};
+ rec.onaudiostart=()=>{heard=true;clearTimeout(micTimer)};
+ rec.onresult=e=>{heard=true;let txt="";for(let i=0;i<e.results.length;i++)txt+=e.results[i][0].transcript+" ";finalTxt=txt.trim();$("voiceText").value=finalTxt};
+ rec.onerror=e=>{
+  clearTimeout(micTimer);setMic(false);
+  voiceHint(e.error==="no-speech"?"No te escuché. Probá de nuevo.":(e.error==="not-allowed"||e.error==="service-not-allowed")?"No hay permiso para el micrófono, o no anda dentro de la app instalada. Usá el micrófono 🎤 del teclado en el cuadro de abajo.":"No pude escuchar ("+e.error+"). Usá el micrófono 🎤 del teclado en el cuadro de abajo.");
+ };
+ rec.onend=()=>{clearTimeout(micTimer);setMic(false);if(finalTxt)understandVoice()};
+ clearTimeout(micTimer);
+ micTimer=setTimeout(()=>{if(!heard){try{rec.abort()}catch(e){}setMic(false);voiceHint("El micrófono no responde acá. Tocá el cuadro de abajo y usá el micrófono 🎤 del teclado.")}},6000);
+ try{rec.start()}catch(e){setMic(false);voiceHint("No se pudo iniciar el micrófono. Usá el micrófono 🎤 del teclado.")}
+}
+function understandVoice(){
+ const txt=$("voiceText").value.trim();
+ if(!txt){notify("Primero decime o escribí el turno.");return}
+ const r=parseVoice(txt);
+ if(!r.name&&!r.t&&!r.dk){notify('No entendí. Probá así: "Agendá a Juan Pérez el jueves a las 11 y media, pulido".');return}
+ closeVoice();
+ const dk=r.dk||selectedKey;
+ if(!dayInfo(dk)){const d=parseKey(dk);viewYear=d.getFullYear();viewMonth=d.getMonth();days=buildDays(viewYear,viewMonth)}
+ openForm("Confirmar turno",dk,r.t||undefined,{name:r.name,phone:r.phone,service:r.service});
+ const falta=[];if(!r.dk)falta.push("el día");if(!r.t)falta.push("la hora");if(!r.name)falta.push("el nombre");
+ if(falta.length)toast("Revisá "+falta.join(", "));
+}
+
+/* ---------- Actualización automática de fechas ---------- */
+let lastToday=todayKey();
+function refreshDays(){
+ const today=todayKey();
+ if(today!==lastToday){lastToday=today;const n=new Date();viewYear=n.getFullYear();viewMonth=n.getMonth();days=buildDays(viewYear,viewMonth);selectedKey=defaultKey();}
+ if(!modalEl.classList.contains("show")&&!customersModalEl.classList.contains("show")&&!$("confirmModal").classList.contains("show"))render();
+}
+setInterval(refreshDays,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDays()});
+window.addEventListener("focus",refreshDays);
+render();
+</script>
+
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script></body>
+</html>
